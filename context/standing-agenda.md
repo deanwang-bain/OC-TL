@@ -59,6 +59,13 @@ and each **expiring 2026-12-31**. Three bear directly on what OpCat promises:
 checker. **The 50+ partner rollout** (late November or early December, per the watch list)
 falls *before* the expiry. Nothing written says which codeline it runs on.
 
+*Update, 30 November (snapshot of `main`, [core-repo.md](core-repo.md)):* the GLS code and
+`docs/gls/` are now **on `main`**, and the eleven exceptions are unchanged and still expire
+31 December. The BFF **refuses to start in GLS mode outside the `local` and `development` tiers**
+(`src/gls/core/config.ts`). So GLS mode cannot be what production runs on this code; the
+rollout is either a dev-tier deployment or the real services, and it is still unwritten which.
+The history was not supplied, so whether `stage` merged cannot be confirmed.
+
 **Ask: which build serves the partner rollout, `stage` or `main`? And put a date against
 retiring each exception. If the rollout runs on `stage`, EX-0006 needs an explicit decision,
 because it takes the audit trail out of the product's transparency promise.**
@@ -67,7 +74,7 @@ because it takes the audit trail out of the product's transparency promise.**
 
 The live architecture is on a Miro board (*OI Architecture (HL)*), in SN's repo docs, and in an
 HTML journey portal. **None of it is in Confluence.** SN's own ADR series runs **ADR-0001 to
-ADR-0045** in `docs/engineering/decisions/`, with numbers that collide with Confluence's
+ADR-0045** (now **ADR-0058**; see [core-repo.md](core-repo.md)) in `docs/engineering/decisions/`, with numbers that collide with Confluence's
 ADR-001–009. Several of those repo ADRs reverse what the ruling pages say:
 
 | Ruling page | As built |

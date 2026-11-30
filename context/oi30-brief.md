@@ -900,7 +900,11 @@ ADR-0001 to ADR-0045**, whose numbers collide with Confluence's ADR-001–009.
 
 The full comparison is in the workshop notes and in [open-questions.md](open-questions.md).
 
-**The GLS build is a different codeline.** `stage` is 536 commits ahead of `main`. In GLS mode
+**Update, 30 November: the repository has moved on since this workshop** — 12 services, 6 agents,
+ADRs to 0058, GLS code now on `main`. See [core-repo.md](core-repo.md); where it differs, it is
+newer than this section.
+
+**The GLS build is a different codeline.** *(As of 28 October.)* `stage` was 536 commits ahead of `main`. In GLS mode
 the BFF serves Redis copies of the golden data, runs a port of `calc.py`, and touches no domain
 service or Postgres table after sign-in. SN recorded this as **eleven exceptions, EX-0001 to
 EX-0011, expiring 2026-12-31**. They waive, among other rules:
