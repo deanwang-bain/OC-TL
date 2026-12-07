@@ -159,11 +159,22 @@ the pages and updating `context/`, then moving the *Last full review against the
 date in `context/standing-agenda.md`. That date is what the staleness check measures
 against, so moving it without doing the reading disables the check.
 
-The run fires at **06:07 Singapore** so the daily briefing is waiting by 07:00 even when
+The run fires at **06:07 Singapore** so the daily briefing is ready by 07:00 even when
 GitHub schedules it late. In UTC that is `22:07` on the *previous* calendar day, so run
 timestamps in the Actions tab look a day behind; the briefing itself is dated in
-Singapore time. The briefing leads with `context/standing-agenda.md` and is archived to
-`context/daily/`.
+Singapore time. The briefing leads with `context/standing-agenda.md`.
+
+**The briefing is not emailed.** Until 2026-12-07 it was filed as a GitHub issue assigned
+to the repository owner, which is how it reached an inbox without SMTP credentials — and
+which produced an assigned issue and an email every morning. That was stopped at the Tech
+Lead's request, and the 98 issues it had accumulated were closed. The briefing now lands
+in two places only: the **run summary** on the Actions tab, and **`context/daily/`**, which
+is the greppable copy and the one to read from a session. Nothing notifies; check
+`context/daily/` for today's date, or ask here.
+
+**The failure notice still files an issue** — titled "Confluence sync is failing", one per
+outage rather than one per day — because a sync that dies quietly is the failure mode that
+actually costs something. If that becomes unwelcome too, it is the `Report failure` step.
 
 ### Known gaps in the source material
 

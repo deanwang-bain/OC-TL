@@ -24,7 +24,7 @@ concurrency:
 
 permissions:
   contents: write
-  issues: write # the daily update is filed as an assigned issue
+  issues: write # only for the failure notice; the daily update files nothing
 
 jobs:
   sync:
@@ -88,16 +88,21 @@ jobs:
           echo "Could not push after 3 attempts." >&2
           exit 1
 
-      - name: Send daily update
-        # Sent every day, including days when Confluence did not change. A
+      - name: Write daily update
+        # Produced every day, including days when Confluence did not change. A
         # silent morning is indistinguishable from a broken workflow, and the
         # standing agenda is worth reading either way.
+        #
+        # It is no longer filed as an assigned issue. That was how the briefing
+        # reached an inbox without SMTP credentials, and it worked -- it also
+        # produced one assigned issue and one email every morning, which the
+        # Tech Lead asked to stop on 2026-12-07. The briefing still lands in two
+        # places: the run summary and `context/daily/`.
         if: ${{ !inputs.skip_update }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ASSIGNEE: ${{ github.repository_owner }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -111,8 +116,8 @@ jobs:
             if [ "${CHANGED:-0}" = "1" ]; then base="HEAD~1"; else base="HEAD"; fi
             python3 tools/digest.py "$base" HEAD
             echo
-            # Runs before the update is sent. Reports where context/ has fallen
-            # behind the mirror; silent when it has not.
+            # Runs before the update is written. Reports where context/ has
+            # fallen behind the mirror; silent when it has not.
             python3 tools/drift.py
             echo
             echo "---"
@@ -125,22 +130,14 @@ jobs:
           # Always visible on the run page, needs no credentials and no inbox.
           cat /tmp/digest.md >> "$GITHUB_STEP_SUMMARY"
 
-          # Filed as an assigned issue: GitHub emails the assignee, so this
-          # needs no SMTP credentials in the repository.
-          gh issue create \
-            --repo "$REPO" \
-            --title "Confluence update — $today" \
-            --body-file /tmp/digest.md \
-            --assignee "$ASSIGNEE"
-
-          # Keep a durable copy in the repo so the briefing is greppable later
-          # and not only reachable through a notification.
+          # The durable copy, and now the primary one: greppable from a session,
+          # and readable without opening GitHub at all.
           mkdir -p context/daily
           cp /tmp/digest.md "context/daily/$today.md"
           git add context/daily
           if ! git diff --staged --quiet; then
             git commit -m "Daily briefing for $today"
-            git push origin "HEAD:${BRANCH}" || echo "Briefing commit not pushed; issue was still created." >&2
+            git push origin "HEAD:${BRANCH}" || echo "Briefing commit not pushed; it is still in the run summary." >&2
           fi
 
       - name: Report failure
