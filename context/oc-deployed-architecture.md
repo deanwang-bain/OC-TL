@@ -71,6 +71,29 @@ minute into create-only Blob segments — not Azure SQL ledger tables. Storage-l
 immutability (write-once enforcement at the storage layer, not just the service/DB
 layer) is **not yet applied**.
 
+## Retention as set (reported 2026-12-29)
+
+Same values on Dev, QA and UAT, per the Tech Lead's note to Bain DevOps (Angel/Anand):
+
+| Store | Setting |
+| ----- | ------- |
+| PostgreSQL | Backups (point-in-time restore) kept **35 days** — the Azure maximum |
+| Blob Storage | Soft delete **30 days** for files and containers; **versioning off** |
+| Project Log Analytics workspaces | **90 days** |
+| Bain's central Log Analytics (TLZ-LA) | Unknown — asked of Bain DevOps |
+| Datadog | Unknown — set by Bain's Datadog organisation |
+| Foundry chat history | Deleted after 30 days of inactivity (Foundry's own setting) |
+| Audit trail and agent evidence | **No period set** — waiting on Bain's records policy (asked of Sandeep). Storage immutability still not applied |
+
+Consequence worth stating on any deletion or DSAR answer: deleting a case removes it
+from the live stores at once, but copies survive up to 30 days in Blob soft delete and
+up to 35 days in PostgreSQL backups. Audit and evidence are kept past case deletion by
+design, so the records-policy period decides how long Orange case content outlives the
+case.
+
+A **QA** environment appears here for the first time; the 24 November answers named
+only Dev, UAT and the staging environment being decommissioned.
+
 ## AI model routing
 
 - **Portkey is live for Dev** (merged to main 18 Nov, deployed 18–20 Nov): all six Dev

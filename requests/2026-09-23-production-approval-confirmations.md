@@ -679,6 +679,40 @@ rating. See `context/oc-deployed-architecture.md` for the updated reasoning: mor
 reassuring on scope (Beta-only, no client documents, de-identified Pendo), unchanged on
 the PII-redaction gap Data Privacy's approval was conditioned on.
 
+## Round 16 — classification per system, and retention (2026-12-29)
+
+**Classification — a recommendation for the Tech Lead to confirm with Data Governance.**
+No page in the mirror defines Bain's levels. What the record holds comes from reviewers
+on this request: Red = Restricted, Orange = Confidential, Orange is the top level for
+this tool (Round 14, item 9), CapIQ and public filings are Yellow or Green and Iris case
+data is Orange (Round 3). Yellow's and Green's formal names are not stated anywhere.
+Rule applied: a store takes the level of the most sensitive thing it holds.
+
+| System | Recommended | Why | Condition |
+| ------ | ----------- | --- | --------- |
+| GitHub (core, UI, infra) | Yellow | Code, Terraform, settings; secrets live in Key Vault | No case data or uploaded documents committed as test fixtures |
+| PostgreSQL | Orange | Case records and text extracted from Partner uploads | — |
+| Blob Storage | Orange | Partner uploads, parser output, evidence | Holds the Yellow CapIQ snapshot too; if Bain classifies per container, `company-search` alone is Yellow |
+| Redis | Orange | Users' Entra tokens and names in sessions | Status streams carry ids only |
+| Key Vault | Orange | Keys that open the Orange stores | Confirm Bain does not put credentials in Red; if it does, this is the tool's only Red |
+| Service Bus | Yellow | Events carry ids, hashes and codes only (item 9) | Becomes Orange if any message carries file names or document text |
+| Foundry | Orange | Chat history and document sections sent for extraction | — |
+| Log Analytics, Datadog | Yellow | Designed to hold no document or prompt content | Failed spans go to logs as lines, so this design needs checking, not assuming |
+| Snowflake | Yellow | Licensed company data only, no case data | — |
+| Portkey | Orange | Prompts carry case content and upload sections | Its stored level depends on whether Bain's workspace logs request bodies |
+| Glean sandbox | Orange | IRIS case records | — |
+
+Not on Archie's list but in the record: Document Intelligence (processes uploads,
+Orange), Pendo (object id, role, page addresses with case ids, Yellow), Event Grid
+(as Service Bus). Personal data is a separate flag from level: object ids and names
+sit in Redis, PostgreSQL, logs and Pendo whatever their level.
+
+**Retention**: values as set are recorded in `context/oc-deployed-architecture.md`.
+Still open: TLZ-LA and Datadog retention (Bain DevOps), and the records-policy period
+for audit and evidence (Sandeep). Once that period is known, enforce it with a
+time-based immutability policy on the `audit` and `evidence` containers — soft delete
+is recovery, not retention.
+
 ## Sign-off
 
 _Tech Lead decision and date — pending._
